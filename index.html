@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Type Passport — The world awaits you</title>
+<meta name="description" content="Your MBTI and your zodiac sign, stamped into one city. Find your city and see where your destiny might be waiting.">
+<meta property="og:title" content="My Type Passport">
+<meta property="og:description" content="Which city fits your personality? The world awaits you.">
+<meta name="theme-color" content="#14122b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MY TYPE PASSPORT — version 1
+   Everything people read lives in the DATA section of the
+   <script> below. Edit text there; you don't need to touch
+   the layout code.
+   ============================================================ */
+:root{
+  --ink:#1d1a33; --paper:#fbf7ef; --muted:#6f6a85; --night:#14122b;
+  --a1:#ff9a62; --a2:#ffd36e;            /* aura colors, set per city */
+  --serif:"Fraunces", Georgia, serif; --sans:"Inter", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--night);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+.screen{display:none; min-height:100svh; padding:28px 20px 48px; max-width:480px; margin:0 auto}
+.screen.active{display:block}
+button{font:inherit; cursor:pointer; border:0; background:none; color:inherit}
+
+/* ---------- Home ---------- */
+#home{color:var(--paper); display:none; flex-direction:column; justify-content:space-between; text-align:center;
+  background:radial-gradient(120% 70% at 50% 0%, #3b2f6e 0%, transparent 70%)}
+#home.active{display:flex}
+.brand{font-family:var(--serif); font-size:15px; letter-spacing:.24em; text-transform:uppercase; opacity:.85}
+.hero h1{font-family:var(--serif); font-weight:600; font-size:clamp(34px,9.5vw,46px); line-height:1.05; margin:18px 0 14px}
+.hero h1 em{font-style:italic; font-weight:400; color:#ffd36e}
+.hero p{opacity:.8; max-width:330px; margin:0 auto}
+.globe{width:180px;height:180px;margin:36px auto 8px;border-radius:50%;
+  border:1.5px dashed rgba(255,255,255,.35); display:grid; place-items:center; position:relative;
+  animation:spin 60s linear infinite}
+.globe::before{content:"";position:absolute;inset:22px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.globe span{font-family:var(--serif); font-size:13px; letter-spacing:.2em; animation:spin 60s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.from-link{background:rgba(255,255,255,.1); border-radius:14px; padding:12px 14px; margin-top:20px; font-size:14px}
+.btn{display:block; width:100%; padding:17px 20px; border-radius:999px; font-weight:600; font-size:16px;
+  background:#ffd36e; color:var(--night); transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent; color:inherit; border:1.5px solid currentColor; opacity:.85}
+.fine{font-size:12px; opacity:.55; margin-top:14px}
+
+/* ---------- Input ---------- */
+#input{background:var(--paper)}
+.back{font-size:14px; color:var(--muted); margin-bottom:18px}
+#input h2{font-family:var(--serif); font-size:30px; line-height:1.15; margin-bottom:6px}
+.sub{color:var(--muted); font-size:15px; margin-bottom:26px}
+.label{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:22px 0 10px}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px}
+.opt{border:1.5px solid #e4ddcf; border-radius:16px; padding:12px 12px; text-align:left; background:#fff; transition:all .15s}
+.opt b{display:block; font-family:var(--serif); font-size:20px}
+.opt small{display:block; font-size:12.5px; color:var(--muted); line-height:1.35}
+.opt.on{border-color:var(--night); background:var(--night); color:var(--paper)}
+.opt.on small{color:#c9c4dd}
+#typeOut{font-family:var(--serif); font-size:15px; margin-top:6px; color:var(--muted)}
+#typeOut b{color:var(--ink); letter-spacing:.08em}
+input[type=date]{width:100%; padding:15px 16px; border-radius:16px; border:1.5px solid #e4ddcf; font:inherit; font-size:16px; background:#fff; color:var(--ink)}
+#signOut{font-size:14px; color:var(--muted); margin-top:8px; min-height:20px}
+#input .btn{margin-top:30px; background:var(--night); color:var(--paper)}
+#input .btn:disabled{opacity:.35}
+#hint{font-size:13px; color:var(--muted); text-align:center; margin-top:10px; min-height:18px}
+
+/* ---------- Result / passport ---------- */
+#result{background:linear-gradient(160deg,var(--a1),var(--a2)); padding-top:22px}
+.passport{background:var(--paper); border-radius:22px; padding:22px 20px 26px; position:relative; overflow:hidden;
+  box-shadow:0 20px 50px rgba(20,18,43,.25)}
+.passport::before{content:""; position:absolute; inset:0; opacity:.06;
+  background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 9px); pointer-events:none}
+.pp-head{display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)}
+.stamp-wrap{display:grid; place-items:center; margin:26px 0 10px; min-height:230px; position:relative}
+.stamp{width:220px; height:220px; border-radius:50%; border:4px double var(--a1); color:var(--ink);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  transform:rotate(-8deg); position:relative; background:color-mix(in srgb, var(--a1) 10%, transparent)}
+.stamp.thunk{animation:thunk .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thunk{0%{transform:scale(1.9) rotate(-20deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp .ring{font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--muted)}
+.stamp .city{font-family:var(--serif); font-weight:600; font-size:34px; line-height:1.05; margin:6px 10px}
+.stamp .arch{font-family:var(--serif); font-style:italic; font-size:16px}
+.stamp .date{font-size:10px; letter-spacing:.2em; margin-top:8px; color:var(--muted)}
+.const{position:absolute; right:-4px; top:-6px; width:96px; text-align:center; font-size:10.5px; letter-spacing:.08em; color:var(--muted)}
+.const svg{width:86px; height:72px; display:block; margin:0 auto 2px}
+.title{text-align:center; font-family:var(--serif); font-size:22px; margin-top:6px}
+.title small{display:block; font-family:var(--sans); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:4px}
+.tagline{text-align:center; font-family:var(--serif); font-style:italic; font-size:21px; margin:16px 6px 4px}
+.sec{margin-top:22px; position:relative}
+.sec h3{font-size:11.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+.sec p{font-size:15.5px}
+.flags{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.flag{border-radius:14px; padding:12px; font-size:14px; line-height:1.4}
+.flag.g{background:#e3f3e6} .flag.r{background:#fbe3e1}
+.flag b{display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px}
+.next{display:flex; gap:8px; margin-top:10px}
+.next div{flex:1; aspect-ratio:1; border:1.5px dashed #c8bfae; border-radius:50%; display:grid; place-items:center; text-align:center;
+  font-family:var(--serif); font-size:13.5px; padding:6px; line-height:1.15; transform:rotate(var(--r))}
+.love{background:var(--night); color:var(--paper); border-radius:16px; padding:16px; margin-top:22px}
+.love h3{color:#c9c4dd}
+.love p{font-size:15.5px}
+.love .who{font-family:var(--serif); font-size:19px; margin:2px 0 6px}
+.actions{margin-top:22px; display:grid; gap:10px}
+.actions .btn{background:var(--night); color:var(--paper)}
+.actions .btn.ghost{color:var(--night); background:rgba(255,255,255,.5); border:0}
+.disclaimer{font-size:11.5px; text-align:center; color:rgba(20,18,43,.6); margin-top:18px}
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--night); color:var(--paper);
+  padding:10px 18px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="brand">My Type Passport</div>
+  <div class="hero">
+    <div class="globe"><span>THE WORLD AWAITS YOU</span></div>
+    <h1>Which city <em>fits your personality?</em></h1>
+    <p>Your personality type and your star sign, stamped into one city. Plus where your destiny might be waiting.</p>
+    <div id="fromLink" class="from-link" hidden></div>
+  </div>
+  <div>
+    <button class="btn" onclick="go('input')">Find my city</button>
+    <p class="fine">Free · No sign-up · Takes 30 seconds</p>
+  </div>
+</section>
+
+<!-- INPUT -->
+<section id="input" class="screen">
+  <button class="back" onclick="go('home')">← Back</button>
+  <h2>Get your passport stamped</h2>
+  <p class="sub">Tap the side that sounds more like you. Already know your type? Just tap your four letters.</p>
+  <div id="pairs"></div>
+  <div id="typeOut"></div>
+
+  <div class="label">Your birthday</div>
+  <input type="date" id="bday" max="2015-12-31" min="1930-01-01">
+  <div id="signOut"></div>
+
+  <button class="btn" id="goBtn" disabled onclick="showResult()">Stamp my passport</button>
+  <p id="hint"></p>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="passport" id="passport"></div>
+  <div class="actions">
+    <button class="btn" onclick="shareCard()">Share my stamp</button>
+    <button class="btn ghost" onclick="copyLink()">Copy link to send a friend</button>
+    <button class="btn ghost" onclick="restart()">Try another type</button>
+  </div>
+  <p class="disclaimer">Just for fun — not science. mytypepassport.com</p>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATA — edit the text here. Each city is keyed by its MBTI type.
+   aura: two colors for the card background.
+   love: [matched type, line about them]
+   ===================================================================== */
+const CITIES = {
+  ESTP:{city:"Bali", arch:"The Thrill-Seeker", aura:["#ff8a5b","#ffd36e"],
+    tagline:"Catch me if you can.",
+    vibe:"You live for the rush: a new country, a late night, a last-minute plan. You light up the room, then vanish to the next adventure.",
+    handle:"Say yes to spontaneous plans. Don't try to cage me. Keep up.",
+    green:"You'll never be bored.", red:"Commitment issues, in a cute way.",
+    destiny:["Ibiza","Tulum","Phuket"],
+    love:["ISFJ","a warm, loyal soul who gives your wild life a home base."]},
+  ESFP:{city:"Rio", arch:"The Life of the Party", aura:["#ff5f8f","#ffb347"],
+    tagline:"If there's music, I'm already there.",
+    vibe:"Warm, loud and magnetic. You turn a quiet dinner into a night out and strangers into friends.",
+    handle:"Hype me up. Dance with me. Never make me sit through a boring night.",
+    green:"Pure joy to be around.", red:"Allergic to serious talks.",
+    destiny:["Mykonos","Havana","Bangkok"],
+    love:["ISTJ","a steady, reliable partner who keeps you grounded after the party."]},
+  ISFP:{city:"Barcelona", arch:"The Artist", aura:["#f4a261","#e9c46a"],
+    tagline:"Feel first, explain later.",
+    vibe:"Creative and sensual, you follow beauty wherever it leads. Sunsets, sketchbooks, slow mornings.",
+    handle:"Give me space to create. Notice the little things. Don't rush me.",
+    green:"Makes everyday life feel like art.", red:"Disappears when hurt.",
+    destiny:["Florence","Oaxaca","Chiang Mai"],
+    love:["ENFJ","a big-hearted star who sees your art and champions it."]},
+  ISTP:{city:"LA", arch:"The Cool Drifter", aura:["#f6a77c","#8fb8de"],
+    tagline:"Already on my way somewhere.",
+    vibe:"Laid-back but restless. You'd rather be surfing in Peru than sitting in traffic. Hard to read, easy to like.",
+    handle:"Don't text me twenty times. Plan a trip, not a talk. Let me come to you.",
+    green:"Calm in any crisis.", red:"Emotionally on airplane mode.",
+    destiny:["Cape Town","Honolulu","Gold Coast"],
+    love:["ESFJ","a stylish host who pulls you into their world and takes care of you."]},
+  INFP:{city:"Paris", arch:"The Romantic", aura:["#e8a0bf","#b9a6e8"],
+    tagline:"Write me a letter, not a text.",
+    vibe:"Dreamy and idealistic, you fall for poetry, old films and people with stories. A little melancholy, always sincere.",
+    handle:"Be gentle. Share your playlist. Mean what you say.",
+    green:"Loves with their whole heart.", red:"In love with the idea of you.",
+    destiny:["Prague","New Orleans","Melbourne"],
+    love:["ENFJ","a magnetic, generous soul who turns your dreams into plans."]},
+  INFJ:{city:"Kyoto", arch:"The Old Soul", aura:["#a99bd6","#d9b8c4"],
+    tagline:"I noticed. I always notice.",
+    vibe:"Elegant, quiet and mysterious. You see through people, and only a few ever see through you.",
+    handle:"Earn my trust slowly. Go deep, skip the small talk. Respect my silence.",
+    green:"Understands you better than you do.", red:"Will vanish without warning.",
+    destiny:["Marrakech","Cusco","Kathmandu"],
+    love:["ENTP","a witty visionary who challenges your mind and makes you laugh."]},
+  ENFP:{city:"Mexico City", arch:"The Free Spirit", aura:["#ff6f91","#ffc75f"],
+    tagline:"I have an idea. Actually, ten.",
+    vibe:"Colorful, passionate and endlessly curious. Every day is a new obsession, a new plan, a new friend.",
+    handle:"Get excited with me. Don't kill my dreams. Remind me to eat.",
+    green:"Makes you feel like the most interesting person alive.", red:"Starts everything, finishes nothing.",
+    destiny:["Lisbon","Buenos Aires","Ho Chi Minh City"],
+    love:["INTJ","a quiet mastermind who secretly adores your chaos."]},
+  ENFJ:{city:"Mumbai", arch:"The Leading Star", aura:["#f9844a","#f9c74f"],
+    tagline:"Main character, but I'll make you one too.",
+    vibe:"Big-hearted and dramatic, like a Bollywood lead. You pull people together and make everyone feel seen.",
+    handle:"Appreciate my effort. Show up for my people. Let me take care of you.",
+    green:"Endlessly generous.", red:"Gives too much, then crashes.",
+    destiny:["Cairo","Miami","Manila"],
+    love:["INFP","a gentle romantic who loves you for who you really are."]},
+  INTP:{city:"Berlin", arch:"The Rebel Thinker", aura:["#7f8fa6","#c3b1e1"],
+    tagline:"Normal is overrated.",
+    vibe:"Quirky and unconventional, you'd rather debate at 3 AM in a techno club than follow the rules. Weird in the best way.",
+    handle:"Ask me strange questions. Don't judge my rabbit holes. Let me be odd.",
+    green:"Never boring, never fake.", red:"Forgets to text back for days.",
+    destiny:["Amsterdam","Montreal","Taipei"],
+    love:["ENTJ","a driven boss who turns your wild ideas into reality."]},
+  INTJ:{city:"Singapore", arch:"The Mastermind", aura:["#4ea8a6","#9ad1c8"],
+    tagline:"I planned this three moves ago.",
+    vibe:"Precise, cool and quietly intense. Calm on the surface, a whole hidden world underneath.",
+    handle:"Be smart with me. Respect my plans. Earn the soft side.",
+    green:"Always has your back with a strategy.", red:"Cold until fully trusting.",
+    destiny:["Stockholm","Toronto","Sydney"],
+    love:["ENFP","a colorful free spirit who melts your cool exterior."]},
+  ENTP:{city:"San Francisco", arch:"The Innovator", aura:["#ff7b54","#7fc8f8"],
+    tagline:"What if we just… tried it?",
+    vibe:"Fast, witty and visionary. You'd pitch a startup on a first date and somehow make it charming.",
+    handle:"Argue with me, for fun. Feed my curiosity. Never say \"that's impossible.\"",
+    green:"Makes life feel like an adventure of ideas.", red:"Plays devil's advocate a little too much.",
+    destiny:["Toulouse","Austin","Shenzhen"],
+    love:["INFJ","an old soul who sees straight through your jokes."]},
+  ENTJ:{city:"New York", arch:"The Boss", aura:["#e0b04a","#8c8c9e"],
+    tagline:"Keep up or get out of the way.",
+    vibe:"Ambitious, driven and commanding. You run your life like a company and look great doing it.",
+    handle:"Have your own goals. Be direct. Don't waste my time.",
+    green:"Will build an empire with you.", red:"Treats feelings like a meeting agenda.",
+    destiny:["London","Chicago","Hong Kong"],
+    love:["INTP","a brilliant rebel who keeps up with your mind and never bores you."]},
+  ESTJ:{city:"Shanghai", arch:"The Empire Builder", aura:["#d64550","#f2c14e"],
+    tagline:"Glamour, with a five-year plan.",
+    vibe:"Glamorous, driven and fast. You work hard, dress well, and always know the next move.",
+    handle:"Be reliable. Show ambition. Take me somewhere nice.",
+    green:"Gets things done, always.", red:"Your life becomes their project.",
+    destiny:["Monaco","Las Vegas","Dubai"],
+    love:["ISTP","a cool drifter who teaches you to slow down and enjoy the ride."]},
+  ISTJ:{city:"Tokyo", arch:"The Guardian", aura:["#c9485b","#e8d8c4"],
+    tagline:"I keep my promises.",
+    vibe:"Disciplined, steady and rooted in tradition. Quiet strength, deep loyalty, no drama.",
+    handle:"Be on time. Mean what you say. Respect the people I love.",
+    green:"Rock-solid loyalty.", red:"Not a fan of surprises, at all.",
+    destiny:["Zurich","Boston","Osaka"],
+    love:["ESFP","the life of the party who brings colour to your careful world."]},
+  ESFJ:{city:"Milan", arch:"The Socialite", aura:["#c08497","#f7d1cd"],
+    tagline:"Dress up, show up, take care of each other.",
+    vibe:"Stylish and sociable, you host the best dinners and remember everyone's birthday. Image matters, people matter more.",
+    handle:"Compliment the effort. Meet my friends. Don't embarrass me in public.",
+    green:"Makes everyone feel looked after.", red:"Cares a little too much what others think.",
+    destiny:["Madrid","São Paulo","Seoul"],
+    love:["ISTP","a mysterious adventurer you just can't stop wanting to look after."]},
+  ISFJ:{city:"Delhi", arch:"The Protector", aura:["#f28f3b","#f6d186"],
+    tagline:"Have you eaten yet?",
+    vibe:"Loyal, warm and family first. You show love through small acts and never forget what matters to people.",
+    handle:"Notice what I do for you. Be kind to my family. Stay consistent.",
+    green:"The safest place to land.", red:"Quietly keeps score.",
+    destiny:["Naples","Lima","Hanoi"],
+    love:["ESTP","a fearless adventurer who brings the world to your doorstep."]},
+};
+
+/* Signs in order. from = [month, day] the sign starts. */
+const SIGNS = [
+  {id:"capricorn", name:"Capricorn", el:"earth", from:[12,22], nick:"The Climber",
+    line:"Ambitious, patient, built for the long game. You give your city a five-year plan.",
+    vibe:"fine dining, business-class lounges, members' clubs, sunrise workouts"},
+  {id:"aquarius", name:"Aquarius", el:"air", from:[1,20], nick:"The Visionary",
+    line:"Original, independent, a little alien. You make your city stand out from the crowd.",
+    vibe:"underground clubs, tech events, vintage shops, stargazing"},
+  {id:"pisces", name:"Pisces", el:"water", from:[2,19], nick:"The Dreamer",
+    line:"Romantic, intuitive, living half in a fantasy. You soften your city with magic.",
+    vibe:"sunset yoga, moonlit swims, live music, art by the water"},
+  {id:"aries", name:"Aries", el:"fire", from:[3,21], nick:"The Spark",
+    line:"First to jump, last to quit. You add fearless energy to everything your city does.",
+    vibe:"adrenaline — cliff jumps, motorbikes, competitive sports"},
+  {id:"taurus", name:"Taurus", el:"earth", from:[4,20], nick:"The Indulgent",
+    line:"Good food, soft fabrics, slow kisses. You bring comfort and loyalty to your city's vibe.",
+    vibe:"long lunches, spa days, wine bars, beautiful hotels"},
+  {id:"gemini", name:"Gemini", el:"air", from:[5,21], nick:"The Wildcard",
+    line:"Two moods, ten ideas, endless conversation. You make your city a little unpredictable.",
+    vibe:"bar-hopping, markets, festivals, meeting new people"},
+  {id:"cancer", name:"Cancer", el:"water", from:[6,21], nick:"The Heart",
+    line:"Protective, nostalgic, secretly sentimental. Under your city's style, you're looking for a home.",
+    vibe:"home-cooked dinners, cozy cafés, beaches with your closest people"},
+  {id:"leo", name:"Leo", el:"fire", from:[7,23], nick:"The Spotlight",
+    line:"Warm, dramatic, impossible to ignore. You turn your city's energy into a main-character moment.",
+    vibe:"rooftop bars, VIP nights, dressing up, being seen"},
+  {id:"virgo", name:"Virgo", el:"earth", from:[8,23], nick:"The Curator",
+    line:"Thoughtful, precise, quietly caring. You perfect every detail of your city's lifestyle.",
+    vibe:"wellness retreats, hidden-gem cafés, farmers' markets, morning runs"},
+  {id:"libra", name:"Libra", el:"air", from:[9,23], nick:"The Charmer",
+    line:"Graceful, flirty, allergic to conflict. You add beauty and balance to your city.",
+    vibe:"art galleries, brunch dates, boutique shopping, candlelit dinners"},
+  {id:"scorpio", name:"Scorpio", el:"water", from:[10,23], nick:"The Enigma",
+    line:"Intense, magnetic, all or nothing. You give your city a mysterious, deeper edge.",
+    vibe:"speakeasies, late-night jazz, deep talks until sunrise"},
+  {id:"sagittarius", name:"Sagittarius", el:"fire", from:[11,22], nick:"The Wanderer",
+    line:"Restless, honest, always booking the next flight. You stretch your city's horizon.",
+    vibe:"hiking, road trips, spontaneous flights, exploring off the map"},
+];
+
+/* Future love: which element each element pairs with. */
+const LOVE_ELEMENT = {fire:"air", air:"fire", earth:"water", water:"earth"};
+
+/* The four either-or questions (also work if you already know your type). */
+const PAIRS = [
+  [["E","Out there","People give me energy"],["I","In here","Alone time recharges me"]],
+  [["S","Real & now","I trust what I can see and touch"],["N","Big picture","I live in ideas and what-ifs"]],
+  [["T","Head","I decide with logic"],["F","Heart","I decide with feelings"]],
+  [["J","Planned","I like a plan and a list"],["P","Spontaneous","I go with the flow"]],
+];
+
+/* =====================================================================
+   APP LOGIC — no need to edit below unless you're changing behavior.
+   ===================================================================== */
+const SITE = "mytypepassport.com";
+/* Some previews block changing the address bar; never let that stop the page. */
+function setURL(q){ try{ history.replaceState(null,"",q || location.pathname); }catch(e){} }
+function baseURL(){ try{ if(location.protocol.startsWith("http")) return location.origin + location.pathname; }catch(e){} return "https://"+SITE+"/"; }
+const state = {letters:[null,null,null,null], sign:null};
+const $ = s => document.querySelector(s);
+
+function go(id){
+  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+  $("#"+id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function signFromDate(m,d){
+  // walk backwards: the last sign whose start date is on/before (m,d)
+  let found = SIGNS[0]; // Capricorn covers early January
+  const v = m*100+d;
+  for(const s of SIGNS){ if(s.id==="capricorn") continue; if(v >= s.from[0]*100+s.from[1]) found = s; }
+  if(v >= 1222) found = SIGNS[0];
+  return found;
+}
+
+function buildPairs(){
+  $("#pairs").innerHTML = PAIRS.map((pair,i)=>`<div class="pair">${
+    pair.map(([L,t,s])=>`<button class="opt" data-i="${i}" data-l="${L}"><b>${L} · ${t}</b><small>${s}</small></button>`).join("")
+  }</div>`).join("");
+  $("#pairs").addEventListener("click",e=>{
+    const b = e.target.closest(".opt"); if(!b) return;
+    state.letters[+b.dataset.i] = b.dataset.l;
+    document.querySelectorAll(`.opt[data-i="${b.dataset.i}"]`).forEach(x=>x.classList.toggle("on", x===b));
+    update();
+  });
+}
+
+function update(){
+  const t = state.letters.map(l=>l||"_").join("");
+  $("#typeOut").innerHTML = state.letters.every(Boolean)
+    ? `Your type: <b>${t}</b> → ${CITIES[t].city}` : `Your type: <b>${t}</b>`;
+  const need = 4 - state.letters.filter(Boolean).length;
+  const missing = [];
+  if(need) missing.push(`${need} more tap${need>1?"s":""} above`);
+  if(!state.sign) missing.push("your birthday");
+  $("#goBtn").disabled = missing.length>0;
+  $("#hint").textContent = missing.length ? "Still needed: " + missing.join(" and ") : "";
+}
+
+function onDate(e){
+  const v = e.target.value; if(!v){state.sign=null; update(); return;}
+  const [,m,d] = v.split("-").map(Number);
+  state.sign = signFromDate(m,d);
+  $("#signOut").textContent = `${state.sign.name} · ${state.sign.nick}`;
+  update();
+}
+$("#bday").addEventListener("input", onDate);
+$("#bday").addEventListener("change", onDate);
+
+/* simple seeded "constellation" per sign, so each sign always looks the same */
+function constellation(seedStr){
+  let seed = [...seedStr].reduce((a,c)=>a*31+c.charCodeAt(0),7) >>> 0;
+  const rnd = ()=> (seed = (seed*1664525+1013904223)>>>0) / 4294967296;
+  const n = 5 + Math.floor(rnd()*3), pts=[];
+  for(let i=0;i<n;i++) pts.push([10+rnd()*66, 8+rnd()*56]);
+  pts.sort((a,b)=>a[0]-b[0]);
+  return pts;
+}
+function constellationSVG(sign){
+  const p = constellation(sign.id);
+  const lines = p.slice(1).map((q,i)=>`<line x1="${p[i][0]}" y1="${p[i][1]}" x2="${q[0]}" y2="${q[1]}" stroke="currentColor" stroke-width=".8" opacity=".5"/>`).join("");
+  const stars = p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="currentColor"/>`).join("");
+  return `<svg viewBox="0 0 86 72">${lines}${stars}</svg>`;
+}
+
+function render(type, sign){
+  const c = CITIES[type];
+  const love = CITIES[c.love[0]];
+  const loveEl = LOVE_ELEMENT[sign.el];
+  const loveSigns = SIGNS.filter(s=>s.el===loveEl).map(s=>s.name);
+  document.documentElement.style.setProperty("--a1", c.aura[0]);
+  document.documentElement.style.setProperty("--a2", c.aura[1]);
+  const today = new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+  const rot = ["-6deg","4deg","-3deg"];
+  $("#passport").innerHTML = `
+    <div class="pp-head"><span>My Type Passport</span><span>${type}</span></div>
+    <div class="stamp-wrap">
+      <div class="const">${constellationSVG(sign)}${sign.name}</div>
+      <div class="stamp thunk">
+        <div class="ring">Entry · ${type}</div>
+        <div class="city">${c.city}</div>
+        <div class="arch">${c.arch}</div>
+        <div class="date">${today}</div>
+      </div>
+    </div>
+    <div class="title"><small>You are a</small>${sign.name} ${c.city}</div>
+    <p class="tagline">“${c.tagline}”</p>
+
+    <div class="sec"><h3>Your vibe</h3><p>${c.vibe}</p></div>
+    <div class="sec"><h3>${sign.name} · ${sign.nick}</h3><p>${sign.line} <br><b>You'll find me at:</b> ${sign.vibe}.</p></div>
+    <div class="sec"><h3>How to handle me</h3><p>${c.handle}</p></div>
+    <div class="sec flags">
+      <div class="flag g"><b>Green flag</b>${c.green}</div>
+      <div class="flag r"><b>Red flag</b>${c.red}</div>
+    </div>
+    <div class="sec"><h3>Your destiny might be waiting in one of these cities</h3>
+      <div class="next">${c.destiny.map((d,i)=>`<div style="--r:${rot[i]}">${d}</div>`).join("")}</div>
+    </div>
+    <div class="love"><h3>Your future love</h3>
+      <div class="who">A ${love.city} with an ${loveEl} sign</div>
+      <p>${cap(c.love[1])} Maybe a ${loveSigns.slice(0,2).join(" or ")}.</p>
+    </div>`;
+}
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+function showResult(){
+  const type = state.letters.join("");
+  setURL(`?t=${type}&s=${state.sign.id}`);
+  render(type, state.sign);
+  go("result");
+}
+
+function restart(){
+  setURL();
+  state.letters=[null,null,null,null]; state.sign=null;
+  document.querySelectorAll(".opt").forEach(o=>o.classList.remove("on"));
+  $("#bday").value=""; $("#signOut").textContent=""; update();
+  go("input");
+}
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+
+function shareURL(){
+  const t = state.letters.join(""), s = state.sign.id;
+  return `${baseURL()}?from=${t}-${s}`;
+}
+async function copyLink(){
+  const url = shareURL();
+  const c = CITIES[state.letters.join("")];
+  const text = `I'm a ${state.sign.name} ${c.city} ✈️ Which city fits your personality?`;
+  if(navigator.share){ try{ await navigator.share({title:"My Type Passport", text, url}); return; }catch(e){ if(e.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied"); }
+  catch{ toast(url); }
+}
+
+/* ---------- Story image (1080 × 1920) ---------- */
+function wrap(ctx, text, x, y, maxW, lh){
+  const words = text.split(" "); let line = "";
+  for(const w of words){
+    const test = line ? line+" "+w : w;
+    if(ctx.measureText(test).width > maxW && line){ ctx.fillText(line,x,y); line=w; y+=lh; }
+    else line = test;
+  }
+  ctx.fillText(line,x,y); return y+lh;
+}
+async function makeImage(){
+  try{ await document.fonts.ready; }catch(e){}
+  const type = state.letters.join(""), sign = state.sign, c = CITIES[type];
+  const W=1080, H=1920, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0,0,W,H); g.addColorStop(0,c.aura[0]); g.addColorStop(1,c.aura[1]);
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  // paper
+  x.fillStyle="#fbf7ef"; roundRect(x,70,150,W-140,H-300,48); x.fill();
+  x.textAlign="center"; x.fillStyle="#6f6a85";
+  x.font="600 30px Inter"; x.fillText("MY TYPE PASSPORT", W/2, 250);
+  // stamp
+  x.save(); x.translate(W/2, 640); x.rotate(-0.14);
+  x.strokeStyle=c.aura[0]; x.lineWidth=10; x.beginPath(); x.arc(0,0,300,0,Math.PI*2); x.stroke();
+  x.lineWidth=4; x.beginPath(); x.arc(0,0,272,0,Math.PI*2); x.stroke();
+  x.fillStyle="#6f6a85"; x.font="500 28px Inter"; x.fillText(`ENTRY · ${type}`,0,-120);
+  x.fillStyle="#1d1a33"; x.font=`600 ${c.city.length>9?92:120}px Fraunces`; x.fillText(c.city,0,20);
+  x.font="italic 400 50px Fraunces"; x.fillText(c.arch,0,100);
+  x.restore();
+  // title
+  x.fillStyle="#1d1a33"; x.font="600 64px Fraunces"; x.fillText(`${sign.name} ${c.city}`, W/2, 1080);
+  x.fillStyle="#6f6a85"; x.font="500 34px Inter"; x.fillText(sign.nick.toUpperCase()+" · "+c.arch.toUpperCase(), W/2, 1140);
+  x.fillStyle="#1d1a33"; x.font="italic 400 54px Fraunces";
+  wrap(x, `“${c.tagline}”`, W/2, 1250, W-260, 70);
+  // destiny
+  x.fillStyle="#6f6a85"; x.font="600 28px Inter"; x.fillText("MY DESTINY MIGHT BE WAITING IN", W/2, 1440);
+  c.destiny.forEach((d,i)=>{
+    const cx = W/2 + (i-1)*290, cy=1580;
+    x.save(); x.translate(cx,cy); x.rotate([-.1,.07,-.05][i]);
+    x.setLineDash([12,10]); x.strokeStyle="#c8bfae"; x.lineWidth=4;
+    x.beginPath(); x.arc(0,0,118,0,Math.PI*2); x.stroke(); x.setLineDash([]);
+    x.fillStyle="#1d1a33"; x.font=`600 ${d.length>9?30:38}px Fraunces`; wrap(x,d,0,10,200,40);
+    x.restore();
+  });
+  x.fillStyle="#1d1a33"; x.font="600 32px Inter"; x.fillText("Which city fits your personality?", W/2, H-110); x.font="500 30px Inter"; x.fillText(SITE, W/2, H-62);
+  return new Promise(r=>cv.toBlob(r,"image/png"));
+}
+function roundRect(x,a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+
+async function shareCard(){
+  toast("Making your stamp…");
+  let blob;
+  try{ blob = await makeImage(); }catch(e){ toast("Couldn't make the image here — try on the live site"); return; }
+  const file = new File([blob], "my-type-passport.png", {type:"image/png"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"My Type Passport"}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }catch(e){ toast("Saving is blocked here — try on the live site"); return; }
+  toast("Saved — post it to your story!");
+}
+
+/* ---------- Start ---------- */
+buildPairs(); update();
+(function boot(){
+  let q; try{ q = new URLSearchParams(location.search); }catch(e){ return; }
+  const t = (q.get("t")||"").toUpperCase(), s = q.get("s");
+  if(CITIES[t] && SIGNS.find(x=>x.id===s)){          // direct result link
+    state.letters = t.split(""); state.sign = SIGNS.find(x=>x.id===s);
+    render(t, state.sign); go("result"); return;
+  }
+  const from = (q.get("from")||"").split("-");          // a friend's invite link
+  const ft = (from[0]||"").toUpperCase(), fs = SIGNS.find(x=>x.id===from[1]);
+  if(CITIES[ft] && fs){
+    $("#fromLink").hidden = false;
+    $("#fromLink").innerHTML = `Your friend is a <b>${fs.name} ${CITIES[ft].city}</b>. What are you?`;
+  }
+})();
+</script>
+</body>
+</html>
